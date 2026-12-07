@@ -8,5 +8,5 @@ for attempt in $(seq 1 30); do
 done
 curl -fsS "$base/api/ready"
 curl -fsS "$base/api/v1/setup/status" | grep -Eq '"required":true'
-curl -fsS "$base/terminal" | grep -q 'id="root"'
+curl -fsS "$base/terminal" | grep -q 'id="app"'
 curl -fsSI "$base/" | grep -qi "frame-ancestors 'none'"
