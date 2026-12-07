@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install -y tmux
           go test ./...
           mkdir -p ../out
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-X main.version=$GITHUB_REF_NAME" -o ../out/glassd ./cmd/glassd
+          CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-X main.version=$GITHUB_REF_NAME" -o ../out/glassd ./cmd/glassd
       - name: Build DEB and RPM
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,6 +53,7 @@ jobs:
           done
       - name: Validate DEB on Ubuntu
         run: |
+          trap 'sudo journalctl -u glassd --no-pager -n 60' ERR
           sudo apt-get install -y ./packages/*.deb
           sudo systemctl daemon-reload
           sudo systemctl start glassd
