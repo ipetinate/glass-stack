@@ -1145,6 +1145,19 @@ func (service *Service) consumeDummyPassword(password string) {
 	_ = VerifyPassword(password, dummyPasswordHash)
 }
 
+// RecordAudit appends an audit event for the given actor and action. It fails
+// soft — callers must never treat auditing as a request failure path.
+func (service *Service) RecordAudit(
+	ctx context.Context,
+	actorUserID string,
+	action string,
+	target string,
+	result string,
+	metadata map[string]any,
+) {
+	service.recordAudit(ctx, actorUserID, action, target, result, metadata)
+}
+
 func (service *Service) recordAudit(
 	ctx context.Context,
 	actorUserID string,

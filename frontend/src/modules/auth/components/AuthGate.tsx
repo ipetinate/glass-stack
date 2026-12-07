@@ -6,6 +6,7 @@ import { GlassAPIError } from '@/lib/glass-api'
 import { GlassStackLoader } from '@/core/components/ui/GlassStackLoader'
 import { useAppStore } from '@/core/stores/app'
 import { PreferencesSync } from '@/modules/settings/components/PreferencesSync'
+import { InstallOperationsStream } from '@/modules/applications-store/providers/InstallOperationsStream'
 
 import { authKeys, getSession, getSetupStatus } from '../api/auth'
 
@@ -58,6 +59,7 @@ export function AuthGate() {
   return (
     <>
       <PreferencesSync />
+      <InstallOperationsStream />
       <Outlet />
     </>
   )

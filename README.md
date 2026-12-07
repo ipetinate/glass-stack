@@ -86,3 +86,21 @@ The goal is to make server administration accessible and intuitive, without sacr
 The product, architecture, roadmap, and delivery backlog live in the
 [GlassStack Obsidian vault](./docs/vault/00-start-here/GlassStack.md).
 The vault can also be read as regular Markdown without Obsidian.
+
+## Linux beta packages
+
+The GitHub prerelease provides both packages for x86-64. Install the DEB with
+`sudo apt install ./glass-stack_*_linux_amd64.deb` or the RPM with
+`sudo dnf install ./glass-stack_*_linux_amd64.rpm`. Start it with
+`sudo systemctl enable --now glassd` and open `http://127.0.0.1:8070` on the host.
+Use an SSH tunnel or a configured HTTPS reverse proxy for remote access.
+The initial setup screen accepts the bootstrap token from
+`/var/lib/glass-stack/secrets/bootstrap-token`, readable by root with sudo.
+Docker access requires explicit configuration for the service account.
+
+Download the packages and `SHA256SUMS` together, then run
+`sha256sum --ignore-missing -c SHA256SUMS` in the download directory.
+The Sigstore bundle authenticates the checksum manifest using the release
+workflow identity and GitHub Actions OIDC issuer. You can also verify package
+provenance with `gh attestation verify PACKAGE -R ipetinate/glass-stack`.
+The SPDX SBOM is linked from the same release.

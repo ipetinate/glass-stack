@@ -158,7 +158,14 @@ describe('Clock', () => {
   it('renders a compact date format', () => {
     setFixedSystemTime()
 
-    render(<Clock showDate dateFormat="compact" dayVariant="short" />)
+    render(
+      <Clock
+        showDate
+        dateFormat="compact"
+        dayVariant="short"
+        showYear={false}
+      />,
+    )
 
     expect(
       screen.getByText(

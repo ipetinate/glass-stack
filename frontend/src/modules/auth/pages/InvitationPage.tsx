@@ -136,7 +136,7 @@ export function InvitationPage() {
               {enrollment ? 'Protect your administrator account' : 'Create your account'}
             </h1>
             <p className="mt-3 text-white/55">
-              {role ? `This invitation grants the ${role} role.` : 'Validating invitation…'}
+              {role ? `This invitation grants the ${role} role.` : error ? null : 'Validating invitation…'}
             </p>
 
             {!enrollment ? (

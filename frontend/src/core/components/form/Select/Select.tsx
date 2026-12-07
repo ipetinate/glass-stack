@@ -12,6 +12,10 @@ export function Select<TFieldValues extends FieldValues = FieldValues>(props: Se
   if (props.control && props.name) {
     return <ControlledSelect {...props} />
   }
+  return <SelectInput {...props} />
+}
+
+function SelectInput<TFieldValues extends FieldValues>(props: SelectProps<TFieldValues>) {
   const { label, placeholder = 'Selecione', helperText, error, errorText, options = [], sections = [], value, defaultValue, onValueChange, multiple = false, disabled, fullWidth = true, outsideRefs = [], searchable = false, searchValue = '', onSearchChange, className, containerClassName, 'aria-label': ariaLabel } = props
   const id = useId(); const [open, setOpen] = useState(false); const [internal, setInternal] = useState<string | string[]>(defaultValue ?? (multiple ? [] : ''))
   const rootRef = useClickOutside<HTMLDivElement>(() => setOpen(false), { enabled: open, refs: outsideRefs })

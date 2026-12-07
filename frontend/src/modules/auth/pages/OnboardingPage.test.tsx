@@ -58,14 +58,15 @@ describe('OnboardingPage', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
+    await user.type(await screen.findByLabelText('Nome de exibição'), 'Owner')
     await user.type(await screen.findByLabelText('username'), 'owner')
     await user.type(
       screen.getByLabelText('password'),
-      'a secure visual password',
+      'a secure visual password 1!',
     )
     await user.type(
       screen.getByLabelText('confirm password'),
-      'a secure visual password',
+      'a secure visual password 1!',
     )
     await user.click(screen.getByRole('button', { name: 'Próximo' }))
 

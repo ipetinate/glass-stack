@@ -1,11 +1,10 @@
-import { Outlet, useLocation, useNavigate } from 'react-router'
+import { Outlet, useNavigate } from 'react-router'
 import { ShoppingBag } from 'lucide-react'
 
 import { Window } from '@/core/components/foundation/Window'
 import { useUnsavedChanges } from '@/core/hooks/useUnsavedChanges'
 
 export function StoreLayout() {
-  const location = useLocation()
   const navigate = useNavigate()
   const { confirmClose } = useUnsavedChanges({ scope: 'Applications Store' })
 

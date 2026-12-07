@@ -1,0 +1,22 @@
+[Unit]
+Description=GlassStack homelab management
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=glassstack
+StateDirectory=glass-stack
+StateDirectoryMode=0700
+Environment=GLASS_ENV=production
+Environment=GLASS_DATA_DIR=/var/lib/glass-stack
+Environment=GLASS_WEB_ROOT=/usr/share/glass-stack/web
+EnvironmentFile=-/etc/glass-stack/glassd.env
+ExecStart=/usr/bin/glassd
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

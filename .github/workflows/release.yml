@@ -1,0 +1,131 @@
+name: Beta release
+
+on:
+  push:
+    tags: ['v*-beta.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate frontend and build UI
+        working-directory: frontend
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm test
+          pnpm build
+      - name: Validate backend and build daemon
+        working-directory: backend
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tmux
+          go test ./...
+          mkdir -p ../out
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-X main.version=$GITHUB_REF_NAME" -o ../out/glassd ./cmd/glassd
+      - name: Build DEB and RPM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/nfpm" packages
+          gh release download v2.49.0 -R goreleaser/nfpm -p 'nfpm_2.49.0_Linux_x86_64.tar.gz' -D "$RUNNER_TEMP/nfpm"
+          (cd "$RUNNER_TEMP/nfpm" && echo '2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7  nfpm_2.49.0_Linux_x86_64.tar.gz' | sha256sum -c -)
+          tar -xzf "$RUNNER_TEMP/nfpm/nfpm_2.49.0_Linux_x86_64.tar.gz" -C "$RUNNER_TEMP/nfpm" nfpm
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then version=0.1.0-beta.0; fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          export GLASS_PACKAGE_VERSION="${version%-*}" GLASS_PACKAGE_PRERELEASE="${version#*-}"
+          for format in deb rpm; do
+            "$RUNNER_TEMP/nfpm/nfpm" package --config packaging/nfpm.yaml --packager "$format" --target "packages/glass-stack_${version}_linux_amd64.${format}"
+          done
+      - name: Validate DEB on Ubuntu
+        run: |
+          sudo apt-get install -y ./packages/*.deb
+          sudo systemctl daemon-reload
+          sudo systemctl start glassd
+          bash packaging/smoke.sh
+          sudo test -s /var/lib/glass-stack/glass-stack.db
+          sudo test -s /var/lib/glass-stack/secrets/master.key
+          before="$(sudo sha256sum /var/lib/glass-stack/secrets/master.key)"
+          sudo dpkg -i packages/*.deb
+          sudo systemctl daemon-reload
+          sudo systemctl restart glassd
+          bash packaging/smoke.sh
+          test "$before" = "$(sudo sha256sum /var/lib/glass-stack/secrets/master.key)"
+      - name: Validate RPM on Fedora
+        run: |
+          docker run --rm -v "$PWD/packages:/packages:ro" -v "$PWD/packaging/smoke.sh:/smoke.sh:ro" fedora:43 bash -euc '
+            dnf install -y /packages/*.rpm
+            systemd-analyze verify /usr/lib/systemd/system/glassd.service
+            export GLASS_ENV=production GLASS_DATA_DIR=/var/lib/glass-stack GLASS_WEB_ROOT=/usr/share/glass-stack/web
+            /usr/bin/glassd &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            bash /smoke.sh
+            kill "$pid"
+            wait "$pid"
+            before="$(sha256sum /var/lib/glass-stack/secrets/master.key)"
+            dnf reinstall -y /packages/*.rpm
+            /usr/bin/glassd &
+            pid=$!
+            bash /smoke.sh
+            test "$before" = "$(sha256sum /var/lib/glass-stack/secrets/master.key)"
+          '
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: packages/glass-stack.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Checksum release assets
+        working-directory: packages
+        run: sha256sum ./*.deb ./*.rpm ./*.spdx.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-stack-beta
+          path: packages/
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: glass-stack-beta
+          path: packages
+      - name: Verify manifest
+        working-directory: packages
+        run: sha256sum -c SHA256SUMS
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'packages/*'
+      - uses: sigstore/cosign-installer@v3
+        with:
+          cosign-release: v2.6.1
+      - name: Sign manifest
+        run: cosign sign-blob --yes --bundle packages/SHA256SUMS.sigstore.json packages/SHA256SUMS
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" packages/* --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "GlassStack $GITHUB_REF_NAME" --generate-notes

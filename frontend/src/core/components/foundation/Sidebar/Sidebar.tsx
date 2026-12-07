@@ -10,14 +10,14 @@ export function Sidebar() {
     route === '/' ? pathname === '/' : pathname.startsWith(route)
 
   return (
-    <BackgroundBlur className="h-full w-full max-w-[162px] py-10 px-5">
-      <div className="flex h-full flex-col items-center gap-14">
-        <div>
+    <BackgroundBlur className="h-full w-full md:max-w-[162px] md:py-10 md:px-5 max-md:order-last max-md:p-1">
+      <div className="flex h-full md:flex-col items-center md:gap-14">
+        <div className="max-md:hidden">
           <img src="/images/logo.png" />
         </div>
 
-        <div className="flex h-full flex-col items-center justify-between gap-10">
-          <nav className="flex flex-col gap-4">
+        <div className="flex h-full md:flex-col items-center justify-between md:gap-10 max-md:w-full">
+          <nav className="flex md:flex-col md:gap-4 max-md:flex-1 max-md:justify-around">
             <SidebarButton
               to="/"
               active={isActive('/')}

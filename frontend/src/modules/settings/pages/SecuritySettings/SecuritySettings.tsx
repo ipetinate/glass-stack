@@ -192,8 +192,7 @@ function NewUserSection({ currentUser }: { currentUser: AuthUser }) {
     onError: (error) => setMessage(errorMessage(error)),
   })
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
+  const submit = async () => {
     setMessage('')
     setRecoveryCodes([])
     if (Array.from(password.normalize('NFC')).length < 8 || password !== confirmation) {
@@ -273,7 +272,13 @@ function NewUserSection({ currentUser }: { currentUser: AuthUser }) {
             </div>
           </div>
         ) : (
-          <form onSubmit={submit} className="grid gap-3">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void submit()
+            }}
+            className="grid gap-3"
+          >
             <Select
               label="Role"
               value={role}
@@ -320,7 +325,11 @@ function NewUserSection({ currentUser }: { currentUser: AuthUser }) {
                 !password ||
                 (Boolean(enrollment) && totpCode.length !== 6)
               }
-              onClick={!enrollment && role === 'admin' ? submit : undefined}
+              onClick={
+                !enrollment && role === 'admin'
+                  ? () => void submit()
+                  : undefined
+              }
             >
               {mutation.isPending
                 ? 'Creating…'

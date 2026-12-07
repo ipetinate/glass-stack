@@ -289,3 +289,17 @@ func (*fakeStore) GetWallpaper(
 ) (Wallpaper, *MediaAsset, error) {
 	return Wallpaper{}, nil, ErrAssetNotFound
 }
+
+func TestWindowDefaultsPreserveExplicitChoices(t *testing.T) {
+	var preferences Preferences
+	normalizePreferences(&preferences)
+	if !preferences.WindowAppearance.ActionVisibility["verticalExpand"] {
+		t.Fatal("missing window actions should default to visible")
+	}
+	preferences.WindowAppearance.ActionVisibility = map[string]bool{"close": false}
+	normalizePreferences(&preferences)
+	actions := preferences.WindowAppearance.ActionVisibility
+	if actions["close"] || !actions["maximize"] || !actions["verticalExpand"] {
+		t.Fatalf("unexpected window actions: %v", actions)
+	}
+}

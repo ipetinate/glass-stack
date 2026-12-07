@@ -1,3 +1,5 @@
+import { useCallback } from 'react'
+
 import {
   DEFAULT_UNSAVED_CHANGES_SCOPE,
   useUnsavedChangesStore,
@@ -25,6 +27,11 @@ export function useUnsavedChanges({
   const clearUnsavedChanges = useUnsavedChangesStore(
     (state) => state.clearUnsavedChanges,
   )
+  const setHasUnsavedChanges = useCallback(
+    (nextHasUnsavedChanges: boolean) =>
+      setUnsavedChanges(scope, nextHasUnsavedChanges),
+    [scope, setUnsavedChanges],
+  )
 
   const confirmClose = (targetScope = scope) => {
     if (!useUnsavedChangesStore.getState().hasUnsavedChanges(targetScope)) {
@@ -36,8 +43,7 @@ export function useUnsavedChanges({
 
   return {
     hasUnsavedChanges,
-    setHasUnsavedChanges: (nextHasUnsavedChanges: boolean) =>
-      setUnsavedChanges(scope, nextHasUnsavedChanges),
+    setHasUnsavedChanges,
     markSaved: () => markSaved(scope),
     clearUnsavedChanges: () => clearUnsavedChanges(scope),
     confirmClose,

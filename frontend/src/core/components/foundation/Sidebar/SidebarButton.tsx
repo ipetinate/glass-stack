@@ -26,9 +26,9 @@ export function SidebarButton({
         <Tooltip.Trigger
           delay={0}
           render={<Link to={to} aria-label={description} />}
-          className="flex size-16 cursor-pointer items-center justify-center rounded-xl bg-white/80 shadow-sm transition-colors hover:bg-white dark:bg-[#151A21] dark:shadow-none dark:hover:bg-[#2A3038]/90"
+          className="flex size-16 max-md:size-11 cursor-pointer items-center justify-center rounded-xl bg-white/80 shadow-sm transition-colors hover:bg-white dark:bg-[#151A21] dark:shadow-none dark:hover:bg-[#2A3038]/90"
         >
-          <IconComponent className="size-10 stroke-1 text-[#151A21] dark:text-white" />
+          <IconComponent className="size-10 max-md:size-6 stroke-1 text-[#151A21] dark:text-white" />
         </Tooltip.Trigger>
 
         <Tooltip.Portal>
@@ -46,7 +46,7 @@ export function SidebarButton({
       </Tooltip.Root>
 
       {active && (
-        <div className="absolute left-20 top-7 bg-[#00BFFF] size-3 rounded-full" />
+        <div className="absolute left-20 top-7 max-md:left-5 max-md:top-10 max-md:size-1.5 bg-[#00BFFF] size-3 rounded-full" />
       )}
     </div>
   )

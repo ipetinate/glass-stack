@@ -15,27 +15,36 @@ const (
 )
 
 type Config struct {
-	Environment            string
-	Address                string
-	PublicURL              string
-	DataDir                string
-	DatabasePath           string
-	MediaDir               string
-	BackupDir              string
-	MasterKeyPath          string
-	BootstrapTokenPath     string
-	PasswordCompromiseMode string
-	AllowedOrigins         []string
-	UnsplashAccessKey      string
-	UnsplashSelfHost       bool
-	DockerHost             string
-	StoreRepository        string
-	StoreBranch            string
-	StorePollHours         int
-	GitHubToken            string
-	GitHubClientID         string
-	GoogleClientID         string
-	GoogleClientSecret     string
+	Environment             string
+	Address                 string
+	PublicURL               string
+	DataDir                 string
+	FilesRoot               string
+	OperatorFilesRoot       string
+	OperatorFilesWrite      bool
+	DatabasePath            string
+	MediaDir                string
+	BackupDir               string
+	MasterKeyPath           string
+	BootstrapTokenPath      string
+	PasswordCompromiseMode  string
+	AllowedOrigins          []string
+	UnsplashAccessKey       string
+	UnsplashSelfHost        bool
+	DockerHost              string
+	StoreRepository         string
+	StoreBranch             string
+	StorePollHours          int
+	GitHubToken             string
+	GitHubClientID          string
+	GoogleClientID          string
+	GoogleClientSecret      string
+	TerminalTmuxPath        string
+	TerminalShell           string
+	TerminalMaxSessions     int
+	TerminalOrphanTTLHours  int
+	TerminalScrollbackLines int
+	TerminalMaxPendingBytes int
 }
 
 func Load() (Config, error) {
@@ -79,6 +88,9 @@ func Load() (Config, error) {
 		Address:                address,
 		PublicURL:              configuredValue(fileEnvironment, "GLASS_PUBLIC_URL", publicURL),
 		DataDir:                dataDir,
+		FilesRoot:              configuredValue(fileEnvironment, "GLASS_FILES_ROOT", filepath.Join(dataDir, "workspace")),
+		OperatorFilesRoot:      configuredValue(fileEnvironment, "GLASS_OPERATOR_FILES_ROOT", ""),
+		OperatorFilesWrite:     configuredValue(fileEnvironment, "GLASS_OPERATOR_FILES_WRITE", "false") == "true",
 		DatabasePath:           filepath.Join(dataDir, "glass-stack.db"),
 		MediaDir:               filepath.Join(dataDir, "media"),
 		BackupDir:              filepath.Join(dataDir, "backups"),
@@ -134,6 +146,28 @@ func Load() (Config, error) {
 			"GLASS_GOOGLE_CLIENT_SECRET",
 			"",
 		)),
+		TerminalTmuxPath: strings.TrimSpace(configuredValue(
+			fileEnvironment,
+			"GLASS_TERMINAL_TMUX_PATH",
+			"tmux",
+		)),
+		TerminalShell: strings.TrimSpace(configuredValue(
+			fileEnvironment,
+			"GLASS_TERMINAL_SHELL",
+			"",
+		)),
+		TerminalMaxSessions: int64Setting(
+			fileEnvironment, "GLASS_TERMINAL_MAX_SESSIONS_PER_USER", 8, 1, 32,
+		),
+		TerminalOrphanTTLHours: int64Setting(
+			fileEnvironment, "GLASS_TERMINAL_ORPHAN_TTL_HOURS", 168, 1, 24*365,
+		),
+		TerminalScrollbackLines: int64Setting(
+			fileEnvironment, "GLASS_TERMINAL_SCROLLBACK_LINES", 2000, 0, 100000,
+		),
+		TerminalMaxPendingBytes: int64Setting(
+			fileEnvironment, "GLASS_TERMINAL_MAX_PENDING_BYTES", 524288, 4096, 64<<20,
+		),
 	}
 
 	config.StorePollHours = 6
@@ -156,6 +190,17 @@ func Load() (Config, error) {
 	}
 	if config.StoreBranch == "" {
 		return Config{}, fmt.Errorf("GLASS_STORE_BRANCH must not be empty")
+	}
+	if config.OperatorFilesRoot != "" && !filepath.IsAbs(config.OperatorFilesRoot) {
+		return Config{}, fmt.Errorf("GLASS_OPERATOR_FILES_ROOT must be an absolute path")
+	}
+	if config.FilesRoot == filepath.Join(dataDir, "workspace") {
+		if err := os.MkdirAll(config.FilesRoot, 0700); err != nil {
+			return Config{}, err
+		}
+	}
+	if !filepath.IsAbs(config.FilesRoot) {
+		return Config{}, fmt.Errorf("GLASS_FILES_ROOT must be an absolute path")
 	}
 
 	for _, directory := range []string{
@@ -202,6 +247,23 @@ func configuredValue(
 		return value
 	}
 	return fallback
+}
+
+// int64Setting parses an integer environment knob with bounds validation.
+func int64Setting(
+	fileEnvironment map[string]string,
+	name string,
+	fallback, minimum, maximum int,
+) int {
+	raw := strings.TrimSpace(configuredValue(fileEnvironment, name, ""))
+	if raw == "" {
+		return fallback
+	}
+	parsed := 0
+	if _, err := fmt.Sscanf(raw, "%d", &parsed); err != nil || parsed < minimum || parsed > maximum {
+		return fallback
+	}
+	return parsed
 }
 
 func csvOrDefault(

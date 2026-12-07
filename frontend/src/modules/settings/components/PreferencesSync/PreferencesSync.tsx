@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useLocale } from '@/core/stores/locale'
 import { useEffect, useRef } from 'react'
 
 import { useEventSamplingStore } from '@/core/stores/event-sampling'
@@ -38,10 +39,11 @@ export function PreferencesSync() {
     const user = useAppStore.getState().user
     if (user) useAppStore.getState().setUser({ ...user, avatarUrl: record.preferences.avatarUrl, avatarPresetId: record.preferences.avatarPresetId })
     revision.current = record.revision
+    useLocale.setState({ locale: record.preferences.locale || 'en-US' })
     useThemeStore.getState().setTheme(record.preferences.theme)
     useWindowAppearanceStore.setState({
-      backgroundMode: record.preferences.windowAppearance.backgroundMode,
-      actionVisibility: record.preferences.windowAppearance.actionVisibility,
+      backgroundMode: record.preferences.windowAppearance?.backgroundMode ?? 'solid',
+      actionVisibility: record.preferences.windowAppearance?.actionVisibility ?? { close: true, maximize: true, verticalExpand: true },
     })
     useEventSamplingStore
       .getState()
@@ -109,6 +111,7 @@ export function PreferencesSync() {
       }, 500)
     }
     const unsubscribers = [
+      useLocale.subscribe(schedule),
       useThemeStore.subscribe(schedule),
       useWallpaperStore.subscribe(schedule),
       useWindowAppearanceStore.subscribe(schedule),
@@ -136,7 +139,7 @@ function currentPreferences(
   const weather = useWeatherStore.getState()
   return {
     schemaVersion: 1,
-    locale: base?.locale ?? 'en-US',
+    locale: useLocale.getState().locale,
     displayName: base?.displayName,
     theme,
     avatarPresetId: base?.avatarPresetId ?? 'default',

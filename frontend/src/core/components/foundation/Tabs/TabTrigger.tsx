@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
 import * as Icons from 'lucide-react'
-import { Pin, PinOff, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import type { MouseEvent } from 'react'
 
 import type { IconName } from '@/core/types'
 import { BackgroundBlur } from '@/core/components/ui/BackgroundBlur'
@@ -12,13 +13,11 @@ export type TabTriggerProps = {
   title: string
   icon?: IconName
   selected?: boolean
-  pinned?: boolean
   allowClose?: boolean
-  allowPin?: boolean
   iconOnly?: boolean
   onActivate: () => void
-  onClose: () => void
-  onPinChange: () => void
+  onClose: (event: MouseEvent<HTMLButtonElement>) => void
+  onContextMenu?: (event: MouseEvent<HTMLElement>) => void
 }
 
 export function TabTrigger({
@@ -26,18 +25,17 @@ export function TabTrigger({
   title,
   icon,
   selected = false,
-  pinned = false,
   allowClose = false,
-  allowPin = false,
   iconOnly = false,
   onActivate,
   onClose,
-  onPinChange,
+  onContextMenu,
 }: TabTriggerProps) {
   const Icon = icon ? (Icons[icon] as LucideIcon) : null
 
   return (
     <div
+      onContextMenu={onContextMenu}
       className={cn(
         'group relative flex h-10 min-w-0 items-center gap-2 overflow-hidden rounded-t-xl rounded-b-none px-5 text-sm font-semibold text-[#151A21]/65 transition-colors dark:text-white/75',
         selected
@@ -76,22 +74,6 @@ export function TabTrigger({
         {Icon && <Icon aria-hidden="true" className="size-4 shrink-0" />}
         {!iconOnly && <span className="truncate">{title}</span>}
       </button>
-
-      {!iconOnly && allowPin && (
-        <button
-          type="button"
-          aria-label={pinned ? `Unpin ${title}` : `Pin ${title}`}
-          title={pinned ? 'Unpin' : 'Pin'}
-          onClick={onPinChange}
-          className="relative z-10 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded text-[#151A21]/50 transition-colors hover:bg-black/10 hover:text-[#151A21] dark:text-white/55 dark:hover:bg-white/10 dark:hover:text-white"
-        >
-          {pinned ? (
-            <PinOff aria-hidden="true" className="size-3.5" />
-          ) : (
-            <Pin aria-hidden="true" className="size-3.5" />
-          )}
-        </button>
-      )}
 
       {!iconOnly && allowClose && (
         <button

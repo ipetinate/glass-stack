@@ -23,6 +23,16 @@ type AppsService interface {
 	App(context.Context, string) (apps.InstalledApp, error)
 }
 
+// AppAuditRecorder records an audit event for a privileged app-store action.
+type AppAuditRecorder func(context.Context, string, string, string, map[string]any)
+
+func firstAppAuditRecorder(recorders []AppAuditRecorder) AppAuditRecorder {
+	if len(recorders) == 0 {
+		return nil
+	}
+	return recorders[0]
+}
+
 // AppsList returns every installed app. GET /api/v1/apps.
 func AppsList(service AppsService) http.HandlerFunc {
 	return func(response http.ResponseWriter, request *http.Request) {
@@ -62,7 +72,8 @@ func AppDetail(service AppsService) http.HandlerFunc {
 }
 
 // InstallApp queues an app install. POST /api/v1/apps/install.
-func InstallApp(service AppsService) http.HandlerFunc {
+func InstallApp(service AppsService, recorders ...AppAuditRecorder) http.HandlerFunc {
+	audit := firstAppAuditRecorder(recorders)
 	return func(response http.ResponseWriter, request *http.Request) {
 		var input struct {
 			AppID   string `json:"appId"`
@@ -94,8 +105,26 @@ func InstallApp(service AppsService) http.HandlerFunc {
 			Options: options,
 		})
 		if err != nil {
+			if audit != nil {
+				audit(
+					request.Context(),
+					"apps.install",
+					input.AppID,
+					"error",
+					map[string]any{"error": err.Error()},
+				)
+			}
 			writeInstallError(response, request, err)
 			return
+		}
+		if audit != nil {
+			audit(
+				request.Context(),
+				"apps.install",
+				input.AppID,
+				"accepted",
+				map[string]any{"mode": input.Mode, "port": options.Port, "volume": options.Volume},
+			)
 		}
 		writeJSON(response, http.StatusAccepted, map[string]any{
 			"data": apps.ProjectOperation(operation),
@@ -119,13 +148,26 @@ func InstallOperationStatus(service AppsService) http.HandlerFunc {
 
 // UpdateApp re-applies an installed app from its persisted options.
 // POST /api/v1/apps/{appId}/update.
-func UpdateApp(service AppsService) http.HandlerFunc {
+func UpdateApp(service AppsService, recorders ...AppAuditRecorder) http.HandlerFunc {
+	audit := firstAppAuditRecorder(recorders)
 	return func(response http.ResponseWriter, request *http.Request) {
 		appID := chi.URLParam(request, "appId")
 		operation, err := service.Update(request.Context(), appID)
 		if err != nil {
+			if audit != nil {
+				audit(
+					request.Context(),
+					"apps.update",
+					appID,
+					"error",
+					map[string]any{"error": err.Error()},
+				)
+			}
 			writeInstallError(response, request, err)
 			return
+		}
+		if audit != nil {
+			audit(request.Context(), "apps.update", appID, "accepted", nil)
 		}
 		writeJSON(response, http.StatusAccepted, map[string]any{
 			"data": apps.ProjectOperation(operation),
@@ -135,7 +177,8 @@ func UpdateApp(service AppsService) http.HandlerFunc {
 
 // EditApp re-applies an installed app with new options.
 // PATCH /api/v1/apps/{appId}.
-func EditApp(service AppsService) http.HandlerFunc {
+func EditApp(service AppsService, recorders ...AppAuditRecorder) http.HandlerFunc {
+	audit := firstAppAuditRecorder(recorders)
 	return func(response http.ResponseWriter, request *http.Request) {
 		appID := chi.URLParam(request, "appId")
 		var input struct {
@@ -162,8 +205,26 @@ func EditApp(service AppsService) http.HandlerFunc {
 		}
 		operation, err := service.Edit(request.Context(), appID, input.Mode, options)
 		if err != nil {
+			if audit != nil {
+				audit(
+					request.Context(),
+					"apps.edit",
+					appID,
+					"error",
+					map[string]any{"error": err.Error()},
+				)
+			}
 			writeInstallError(response, request, err)
 			return
+		}
+		if audit != nil {
+			audit(
+				request.Context(),
+				"apps.edit",
+				appID,
+				"accepted",
+				map[string]any{"mode": input.Mode, "port": options.Port, "volume": options.Volume},
+			)
 		}
 		writeJSON(response, http.StatusAccepted, map[string]any{
 			"data": apps.ProjectOperation(operation),
@@ -172,7 +233,8 @@ func EditApp(service AppsService) http.HandlerFunc {
 }
 
 // RemoveApp tears down an installed app. POST /api/v1/apps/{appId}/remove.
-func RemoveApp(service AppsService) http.HandlerFunc {
+func RemoveApp(service AppsService, recorders ...AppAuditRecorder) http.HandlerFunc {
+	audit := firstAppAuditRecorder(recorders)
 	return func(response http.ResponseWriter, request *http.Request) {
 		appID := chi.URLParam(request, "appId")
 		var input struct {
@@ -192,16 +254,35 @@ func RemoveApp(service AppsService) http.HandlerFunc {
 			)
 			return
 		}
-		operation, err := service.Remove(request.Context(), apps.RemoveRequest{
+		removeRequest := apps.RemoveRequest{
 			AppID:      appID,
 			Containers: input.Containers,
 			Images:     input.Images,
 			Config:     input.Config,
 			Data:       input.Data,
-		})
+		}
+		operation, err := service.Remove(request.Context(), removeRequest)
 		if err != nil {
+			if audit != nil {
+				audit(
+					request.Context(),
+					"apps.remove",
+					appID,
+					"error",
+					map[string]any{"error": err.Error()},
+				)
+			}
 			writeInstallError(response, request, err)
 			return
+		}
+		if audit != nil {
+			audit(
+				request.Context(),
+				"apps.remove",
+				appID,
+				"accepted",
+				map[string]any{"containers": input.Containers, "images": input.Images},
+			)
 		}
 		writeJSON(response, http.StatusAccepted, map[string]any{
 			"data": apps.ProjectOperation(operation),

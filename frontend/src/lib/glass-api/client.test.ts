@@ -24,3 +24,18 @@ describe('glassAPIURL', () => {
     )
   })
 })
+
+describe('glassRequest', () => {
+  it('accepts empty folder creation responses and preserves created resources', async () => {
+    const { glassRequest } = await import('./client')
+    const request = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ id: 'created' }, { status: 201 }))
+    try {
+      await expect(glassRequest('/api/v1/files/folders', { method: 'POST' })).resolves.toBeUndefined()
+      await expect(glassRequest('/api/v1/terminal/sessions', { method: 'POST' })).resolves.toEqual({ id: 'created' })
+    } finally {
+      request.mockRestore()
+    }
+  })
+})

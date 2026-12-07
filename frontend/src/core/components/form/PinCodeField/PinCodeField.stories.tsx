@@ -8,5 +8,5 @@ const meta = { title: 'Core/Form/PinCodeField', component: PinCodeField, tags: [
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Basic: Story = { args: { fields: 6, value: '461188', onChange: () => undefined }, render: () => { const [value, setValue] = useState('461188'); return <StoryCanvas><PinCodeField label="Código de autenticação" fields={6} value={value} onChange={setValue} /></StoryCanvas> } }
-export const Grouped: Story = { args: { fields: 6, value: '461188', onChange: () => undefined }, render: () => { const [value, setValue] = useState('461188'); return <StoryCanvas><PinCodeField label="Código de autenticação" fields={6} groups={2} separator value={value} onChange={setValue} /></StoryCanvas> } }
+export const Basic: Story = { args: { fields: 6, value: '461188', onChange: () => undefined }, render: function Render() { const [value, setValue] = useState('461188'); return <StoryCanvas><PinCodeField label="Código de autenticação" fields={6} value={value} onChange={setValue} /></StoryCanvas> } }
+export const Grouped: Story = { args: { fields: 6, value: '461188', onChange: () => undefined }, render: function Render() { const [value, setValue] = useState('461188'); return <StoryCanvas><PinCodeField label="Código de autenticação" fields={6} groups={2} separator value={value} onChange={setValue} /></StoryCanvas> } }

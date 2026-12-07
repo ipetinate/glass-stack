@@ -52,7 +52,7 @@ func TestListIdentitiesAndUnlockWithSQLite(t *testing.T) {
 		BootstrapToken: bootstrapToken,
 		ChallengeToken: enrollment.ChallengeToken,
 		Username:       "owner",
-		Password:       "correct but unique passphrase",
+		Password:       "correct but unique passphrase 1!",
 		TOTPCode:       currentTOTP(t, enrollment.Secret),
 		PreferencesJSON: `{
 			"schemaVersion":1,
@@ -83,7 +83,7 @@ func TestListIdentitiesAndUnlockWithSQLite(t *testing.T) {
 		t.Fatalf("identity = %+v", identity)
 	}
 
-	unlocked, err := service.Unlock(ctx, setup.User, "correct but unique passphrase")
+	unlocked, err := service.Unlock(ctx, setup.User, "correct but unique passphrase 1!")
 	if err != nil || unlocked.ID != setup.User.ID {
 		t.Fatalf("Unlock() user = %+v, err = %v", unlocked, err)
 	}
@@ -98,7 +98,7 @@ func TestListIdentitiesAndUnlockWithSQLite(t *testing.T) {
 	if _, _, err := service.AcceptInvitation(ctx, auth.AcceptInvitationInput{
 		InvitationToken: invitationToken,
 		Username:        "viewer",
-		Password:        "another unique passphrase",
+		Password:        "another unique passphrase 1!",
 		PreferencesJSON: `{"schemaVersion":1,"locale":"en-US","theme":"system","avatarPresetId":"default"}`,
 	}); err != nil {
 		t.Fatal(err)
@@ -112,7 +112,7 @@ func TestListIdentitiesAndUnlockWithSQLite(t *testing.T) {
 		t.Fatalf("ListIdentities() count = %d, want 2", len(identities))
 	}
 
-	viewerUnlocked, err := service.Unlock(ctx, setup.User, "another unique passphrase")
+	viewerUnlocked, err := service.Unlock(ctx, setup.User, "another unique passphrase 1!")
 	if err == nil {
 		t.Fatalf("Unlock() as another user succeeded: %+v", viewerUnlocked)
 	}

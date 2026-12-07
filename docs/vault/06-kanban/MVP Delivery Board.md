@@ -66,12 +66,12 @@ _No task is currently ready for review._
 - [ ] **T-052** Implement streamed transfers, limits, and cancellation [[../05-backlog/Stories/US-018 Perform file operations|US-018]] #P1 #E06
 - [ ] **T-053** Implement audited file mutations and conflicts [[../05-backlog/Stories/US-018 Perform file operations|US-018]] #P1 #E06
 - [ ] **T-054** Build selection, transfer progress, conflict UX, and E2E tests [[../05-backlog/Stories/US-018 Perform file operations|US-018]] #P1 #E06
-- [ ] **T-058** Define authenticated PTY/WebSocket protocol and shell policy [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
-- [ ] **T-059** Implement PTY adapter, resize, exit, and cleanup [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
-- [ ] **T-060** Integrate terminal emulator with connection states [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
-- [ ] **T-061** Define terminal limits, reconnect, and disconnect policy [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
-- [ ] **T-062** Implement terminal session registry, backpressure, and expiry [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
-- [ ] **T-063** Add terminal lifecycle metrics, audit, and stress tests [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
+- [x] **T-058** Define authenticated PTY/WebSocket protocol and shell policy [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
+- [x] **T-059** Implement PTY adapter, resize, exit, and cleanup [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
+- [x] **T-060** Integrate terminal emulator with connection states [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
+- [x] **T-061** Define terminal limits, reconnect, and disconnect policy [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
+- [x] **T-062** Implement terminal session registry, backpressure, and expiry [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
+- [x] **T-063** Add terminal lifecycle metrics, audit, and stress tests [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
 - [ ] **T-064** Design compact navigation and responsive widget rules [[../05-backlog/Stories/US-022 Responsive accessible and localized shell|US-022]] #P1 #E08
 - [ ] **T-065** Implement responsive shell and accessibility fixes [[../05-backlog/Stories/US-022 Responsive accessible and localized shell|US-022]] #P1 #E08
 - [ ] **T-066** Add localization boundary and automated viewport/a11y checks [[../05-backlog/Stories/US-022 Responsive accessible and localized shell|US-022]] #P1 #E08
@@ -121,6 +121,12 @@ _No task is currently ready for review._
 - [x] **T-068** Settings persistence, wallpaper image/metadata and appearance sync [[../05-backlog/Stories/US-023 Persistent product settings|US-023]] #P0 #E08
 - [x] **T-085** Role/resource threat model and deny-by-default identity policy [[../05-backlog/Stories/US-029 Multi-user roles|US-029]] #P0 #E02
 - [x] **T-086** Closed invitations, users, roles and session integration [[../05-backlog/Stories/US-029 Multi-user roles|US-029]] #P0 #E02
+- [x] **T-058** Authenticated PTY/WebSocket protocol and shell policy [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
+- [x] **T-059** PTY adapter, resize, exit and cleanup [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
+- [x] **T-060** Terminal emulator with connection states [[../05-backlog/Stories/US-020 Interactive PTY session|US-020]] #P1 #E07
+- [x] **T-061** Terminal limits, reconnect and disconnect policy [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
+- [x] **T-062** Terminal session registry, backpressure and expiry [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
+- [x] **T-063** Terminal lifecycle metrics and stress tests [[../05-backlog/Stories/US-021 Safe terminal lifecycle|US-021]] #P1 #E07
 
 %% kanban:settings
 ```

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -27,7 +28,7 @@ func NewServerWithRuntime(runtime *Runtime) *Server {
 		runtime: runtime,
 		httpServer: &http.Server{
 			Addr:              address,
-			Handler:           NewRouterWithRuntime(runtime),
+			Handler:           serveWeb(NewRouterWithRuntime(runtime), os.Getenv("GLASS_WEB_ROOT")),
 			ReadHeaderTimeout: 5 * time.Second,
 			ReadTimeout:       30 * time.Second,
 			// SSE endpoints intentionally keep a response open for the
@@ -45,6 +46,14 @@ func (server *Server) Start(parent context.Context) (result error) {
 	if logger == nil {
 		logger = slog.Default()
 	}
+	defer func() {
+		if server.runtime.OperatorFiles != nil {
+			result = errors.Join(result, server.runtime.OperatorFiles.Close())
+		}
+		if server.runtime.Files != nil {
+			result = errors.Join(result, server.runtime.Files.Close())
+		}
+	}()
 	defer func() {
 		if server.runtime.Database == nil {
 			return
@@ -80,6 +89,15 @@ func (server *Server) Start(parent context.Context) (result error) {
 			cancelStore()
 		}()
 		defer cancelStore()
+	}
+
+	if server.runtime.Terminal != nil {
+		terminalContext, cancelTerminal := context.WithCancel(parent)
+		go func() {
+			server.runtime.Terminal.Run(terminalContext)
+			cancelTerminal()
+		}()
+		defer cancelTerminal()
 	}
 
 	serverErrors := make(chan error, 1)

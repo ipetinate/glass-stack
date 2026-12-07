@@ -1,94 +1,97 @@
 @font-face {
-    font-family: "Encode Sans";
-    src: url("/fonts/encode-sans-regular.ttf") format("truetype");
-    font-display: swap;
-    font-style: normal;
-    font-weight: 400;
+  font-family: 'Encode Sans';
+  src: url('/fonts/encode-sans-regular.ttf') format('truetype');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
 }
 
 @font-face {
-    font-family: "Instrument Sans";
-    src: url("/fonts/instrument-sans-regular.ttf") format("truetype");
-    font-display: swap;
-    font-style: normal;
-    font-weight: 400;
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans-regular.ttf') format('truetype');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
 }
 
 @font-face {
-    font-family: "Instrument Sans";
-    src: url("/fonts/instrument-sans-bold.ttf") format("truetype");
-    font-display: swap;
-    font-style: normal;
-    font-weight: 700;
+  font-family: 'Instrument Sans';
+  src: url('/fonts/instrument-sans-bold.ttf') format('truetype');
+  font-display: swap;
+  font-style: normal;
+  font-weight: 700;
 }
 
 * {
-    box-sizing: border-box;
-    scrollbar-color: rgb(21 26 33 / 0.22) transparent;
-    scrollbar-width: thin;
+  box-sizing: border-box;
+  scrollbar-color: rgb(21 26 33 / 0.22) transparent;
+  scrollbar-width: thin;
 }
 
 *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+  width: 10px;
+  height: 10px;
 }
 
 *::-webkit-scrollbar-track {
-    background: transparent;
+  background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
-    border-radius: 999px;
-    background-clip: content-box;
-    background-color: rgb(21 26 33 / 0.28);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  background-color: rgb(21 26 33 / 0.28);
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(21 26 33 / 0.42);
+  background-color: rgb(21 26 33 / 0.42);
 }
 
 *::-webkit-scrollbar-corner {
-    background: transparent;
+  background: transparent;
 }
 
 :where(.dark, .dark *) {
-    scrollbar-color: rgb(255 255 255 / 0.34) transparent;
+  scrollbar-color: rgb(255 255 255 / 0.34) transparent;
 }
 
 :where(.dark, .dark *)::-webkit-scrollbar-thumb {
-    background-color: rgb(255 255 255 / 0.34);
+  background-color: rgb(255 255 255 / 0.34);
 }
 
 :where(.dark, .dark *)::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(255 255 255 / 0.48);
+  background-color: rgb(255 255 255 / 0.48);
 }
 
 html,
 body,
 #app {
-    border: 0;
-    margin: 0;
-    padding: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
 
-    width: 100%;
-    min-height: 100dvh;
+  width: 100%;
+  min-height: 100dvh;
 }
 
 html {
-    overscroll-behavior-y: none;
-    background-color: #0d1724;
-    background: var(--app-wallpaper-background, url("/images/wallpapers/default-dark.avif"));
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+  overscroll-behavior-y: none;
+  background-color: #0d1724;
+  background: var(
+    --app-wallpaper-background,
+    url('/images/wallpapers/default-dark.avif')
+  );
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
 
 body {
-    min-height: 100dvh;
-    overflow: hidden;
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
+  min-height: 100dvh;
+  overflow: hidden;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 .no-scrollbar {
@@ -97,4 +100,16 @@ body {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Terminal: let the glass panel background show through the grid. */
+.xterm,
+.xterm .xterm-viewport,
+.xterm .xterm-screen {
+  background-color: transparent !important;
+}
+
+/* Allow fractional glyph advances to extend into FitAddon's right gutter. */
+.xterm .xterm-rows > div {
+  overflow: visible !important;
 }

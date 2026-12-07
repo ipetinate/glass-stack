@@ -12,4 +12,4 @@ type Story = StoryObj<typeof meta>
 
 export const Single: Story = { args: { label: 'Runtime', defaultValue: 'docker', options } }
 export const Multiple: Story = { args: { label: 'Métricas visíveis', multiple: true, defaultValue: ['cpu', 'memory'], options: metrics } }
-export const Controlled: Story = { render: () => { const [value, setValue] = useState('docker'); return <StoryCanvas><Select label="Runtime" value={value} onValueChange={(next) => setValue(String(next))} options={options} /></StoryCanvas> } }
+export const Controlled: Story = { render: function Render() { const [value, setValue] = useState('docker'); return <StoryCanvas><Select label="Runtime" value={value} onValueChange={(next) => setValue(String(next))} options={options} /></StoryCanvas> } }

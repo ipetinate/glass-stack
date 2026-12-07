@@ -55,5 +55,9 @@ export async function glassRequest<T>(
     )
   }
   if (response.status === 204) return undefined as T
+  if (response.status === 201) {
+    const body = await response.text()
+    return body === '' ? undefined as T : JSON.parse(body) as T
+  }
   return response.json() as Promise<T>
 }

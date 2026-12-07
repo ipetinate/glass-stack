@@ -72,7 +72,7 @@ func TestAuthenticationLifecycleWithSQLite(t *testing.T) {
 		BootstrapToken: bootstrapToken,
 		ChallengeToken: enrollment.ChallengeToken,
 		Username:       "owner",
-		Password:       "correct but unique passphrase",
+		Password:       "correct but unique passphrase 1!",
 		TOTPCode:       "999999",
 	}); !errors.Is(err, auth.ErrAuthentication) {
 		t.Fatalf("invalid setup code err = %v, want ErrAuthentication", err)
@@ -81,7 +81,7 @@ func TestAuthenticationLifecycleWithSQLite(t *testing.T) {
 		BootstrapToken: bootstrapToken,
 		ChallengeToken: enrollment.ChallengeToken,
 		Username:       "owner",
-		Password:       "correct but unique passphrase",
+		Password:       "correct but unique passphrase 1!",
 		TOTPCode:       currentTOTP(t, enrollment.Secret),
 		PreferencesJSON: `{
 			"schemaVersion":1,
@@ -109,7 +109,7 @@ func TestAuthenticationLifecycleWithSQLite(t *testing.T) {
 		t.Fatalf("replayed bootstrap err = %v, want ErrSetupComplete", err)
 	}
 
-	login, err := service.Login(ctx, "owner", "correct but unique passphrase")
+	login, err := service.Login(ctx, "owner", "correct but unique passphrase 1!")
 	if err != nil || !login.MFARequired {
 		t.Fatalf("Login() result=%+v err=%v", login, err)
 	}
@@ -151,7 +151,7 @@ func TestAuthenticationLifecycleWithSQLite(t *testing.T) {
 	invited, invitedRecovery, err := service.AcceptInvitation(ctx, auth.AcceptInvitationInput{
 		InvitationToken: invitationToken,
 		Username:        "viewer",
-		Password:        "another unique passphrase",
+		Password:        "another unique passphrase 1!",
 		PreferencesJSON: `{"schemaVersion":1,"locale":"en-US","theme":"system","avatarPresetId":"default"}`,
 	})
 	if err != nil {

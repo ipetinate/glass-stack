@@ -38,7 +38,7 @@ export function BackgroundBlur<TElement extends ElementType = 'div'>({
         'before:bg-white/20 dark:before:bg-black/20',
         'before:backdrop-blur-xl before:backdrop-saturate-150',
         'before:transform-[translateZ(0)] before:backface-hidden',
-        'transform-[translateZ(0)] backface-hidden',
+        'transform-[translateZ(0)] backface-hidden will-change-transform transform-gpu',
         className,
       )}
       {...props}

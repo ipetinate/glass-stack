@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { isValidElement } from 'react'
 import { Navigate } from 'react-router'
+import { describe, expect, it } from 'vitest'
 
 import { SettingsPage } from './pages/SettingsPage'
 import {
@@ -21,7 +22,9 @@ describe('settingsRoutes', () => {
     const indexRoute = children.find((route) => route.index === true)
 
     expect(indexRoute).toBeDefined()
-    expect(indexRoute?.element?.type).toBe(Navigate)
+    expect(
+      isValidElement(indexRoute?.element) ? indexRoute.element.type : undefined,
+    ).toBe(Navigate)
   })
 
   it('declares one child route per settings tab, all backed by a component', () => {
@@ -44,6 +47,8 @@ describe('settingsRoutes', () => {
     const fallback = children.find((route) => route.path === '*')
 
     expect(fallback).toBeDefined()
-    expect(fallback?.element?.type).toBe(Navigate)
+    expect(
+      isValidElement(fallback?.element) ? fallback.element.type : undefined,
+    ).toBe(Navigate)
   })
 })

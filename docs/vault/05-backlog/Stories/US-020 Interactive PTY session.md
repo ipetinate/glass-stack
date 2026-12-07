@@ -2,7 +2,7 @@
 type: story
 id: US-020
 epic: E07
-status: backlog
+status: done
 priority: P1
 estimate: L
 ---
@@ -20,6 +20,6 @@ estimate: L
 
 ## Tasks
 
-- [ ] **T-058** Define PTY/WebSocket protocol, origin/auth checks, shell policy, and message limits.
-- [ ] **T-059** Implement PTY adapter, WebSocket handler, resize, exit, and process cleanup.
-- [ ] **T-060** Integrate terminal emulator UI with connection and exit states.
+- [x] **T-058** Define PTY/WebSocket protocol, origin/auth checks, shell policy, and message limits.
+- [x] **T-059** Implement PTY adapter, WebSocket handler, resize, exit, and process cleanup.
+- [x] **T-060** Integrate terminal emulator UI with connection and exit states.

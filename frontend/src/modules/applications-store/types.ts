@@ -97,6 +97,13 @@ export type InstallRequest = {
   options?: InstallOptions
 }
 
+export type RemoveInstalledAppRequest = {
+  containers?: boolean
+  images?: boolean
+  config?: boolean
+  data?: boolean
+}
+
 export type InstallOperationStatus =
   | 'queued'
   | 'installing'

@@ -35,7 +35,12 @@ func ReadStorage(context context.Context) (StorageSnapshot, error) {
 	if err != nil {
 		return StorageSnapshot{}, err
 	}
-	snapshot := StorageSnapshot{}
+	// Keep collection fields as JSON arrays even when the host has no usable
+	// partitions or physical devices (for example, a minimal container).
+	snapshot := StorageSnapshot{
+		Volumes: []StorageVolume{},
+		Devices: []StorageDevice{},
+	}
 	seen := map[string]bool{}
 	for _, partition := range partitions {
 		if !includeStorageVolume(partition.Fstype, partition.Mountpoint) {

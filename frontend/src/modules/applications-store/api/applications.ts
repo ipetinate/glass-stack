@@ -3,10 +3,12 @@ import { glassRequest } from '@/lib/glass-api'
 import type {
   ApplicationDetail,
   ApplicationSummary,
+  InstallOptions,
   InstallOperation,
   InstallRequest,
   InstalledApplication,
   PaginatedResponse,
+  RemoveInstalledAppRequest,
   ReviewSession,
 } from '../types'
 
@@ -102,13 +104,6 @@ export type InstalledAppsResponse = {
 
 export function getInstalledApps(): Promise<InstalledAppsResponse> {
   return glassRequest<InstalledAppsResponse>('/api/v1/apps')
-}
-
-export type RemoveInstalledAppRequest = {
-  containers?: boolean
-  images?: boolean
-  config?: boolean
-  data?: boolean
 }
 
 export async function removeInstalledApp(

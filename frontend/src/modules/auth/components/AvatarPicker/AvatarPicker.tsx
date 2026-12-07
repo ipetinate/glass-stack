@@ -103,7 +103,7 @@ export function AvatarPicker({
             <span className="pointer-events-none absolute inset-1 z-10 grid place-items-center rounded-full bg-black/55 p-3 text-center text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
               <span className="flex flex-col items-center gap-1.5">
                 <ImagePlus size={20} />
-                Clique ou solte a imagem aqui
+                Click or drop an image here
               </span>
             </span>
           </>

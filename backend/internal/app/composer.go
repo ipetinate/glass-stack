@@ -14,6 +14,7 @@ import (
 	"github.com/ipetinate/glass-stack/backend/internal/containers"
 	dockeradapter "github.com/ipetinate/glass-stack/backend/internal/docker"
 	"github.com/ipetinate/glass-stack/backend/internal/events"
+	"github.com/ipetinate/glass-stack/backend/internal/files"
 	"github.com/ipetinate/glass-stack/backend/internal/host"
 	httpserver "github.com/ipetinate/glass-stack/backend/internal/http"
 	"github.com/ipetinate/glass-stack/backend/internal/logging"
@@ -25,6 +26,7 @@ import (
 	"github.com/ipetinate/glass-stack/backend/internal/settings"
 	"github.com/ipetinate/glass-stack/backend/internal/store"
 	systeminfo "github.com/ipetinate/glass-stack/backend/internal/system"
+	"github.com/ipetinate/glass-stack/backend/internal/terminal"
 )
 
 // newRuntime is the composition root for concrete host adapters and the
@@ -117,6 +119,35 @@ func newRuntime() (*httpserver.Runtime, error) {
 		context.Background(),
 	)
 
+	terminalStore := database.NewTerminalStore(db)
+	terminalService := terminal.NewRegistry(
+		terminalStore,
+		terminal.NewTmuxBackend(configuration.TerminalTmuxPath, configuration.TerminalShell, logger),
+		terminal.Options{
+			MaxSessionsPerUser: configuration.TerminalMaxSessions,
+			OrphanTTL:          time.Duration(configuration.TerminalOrphanTTLHours) * time.Hour,
+			ScrollbackLines:    configuration.TerminalScrollbackLines,
+			MaxPendingBytes:    configuration.TerminalMaxPendingBytes,
+			Shell:              configuration.TerminalShell,
+		},
+		logger,
+	)
+	filesService, err := files.New(configuration.FilesRoot)
+	if err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("open files root: %w", err)
+	}
+
+	var operatorFiles *files.Service
+	if configuration.OperatorFilesRoot != "" {
+		operatorFiles, err = files.New(configuration.OperatorFilesRoot)
+		if err != nil {
+			_ = filesService.Close()
+			_ = db.Close()
+			return nil, fmt.Errorf("open operator files root: %w", err)
+		}
+	}
+
 	runtime := &httpserver.Runtime{
 		Broker: events.NewBroker(64, 8),
 		Metrics: host.NewMetricsService(
@@ -125,18 +156,23 @@ func newRuntime() (*httpserver.Runtime, error) {
 			cpuCollector,
 			gpuCollector,
 		),
-		Host:           systeminfo.NewHostCollector(),
-		Storage:        host.StorageCollector{},
-		MetricPeriod:   time.Second,
-		Logger:         logger,
-		Auth:           authService,
-		Settings:       settingsService,
-		Store:          storeService,
-		Containers:     containersService,
-		Apps:           appsService,
-		Database:       db,
-		Address:        configuration.Address,
-		AllowedOrigins: configuration.AllowedOrigins,
+		Host:               systeminfo.NewHostCollector(),
+		Storage:            host.StorageCollector{},
+		MetricPeriod:       time.Second,
+		Logger:             logger,
+		Auth:               authService,
+		Settings:           settingsService,
+		Store:              storeService,
+		Containers:         containersService,
+		Apps:               appsService,
+		Database:           db,
+		Terminal:           terminalService,
+		Files:              filesService,
+		OperatorFiles:      operatorFiles,
+		OperatorFilesWrite: configuration.OperatorFilesWrite,
+		FilePreferences:    files.NewPreferencesService(database.NewFileManagerPreferencesStore(db)),
+		Address:            configuration.Address,
+		AllowedOrigins:     configuration.AllowedOrigins,
 	}
 	previousBootstrapToken, err := readBootstrapToken(configuration.BootstrapTokenPath)
 	if err != nil {

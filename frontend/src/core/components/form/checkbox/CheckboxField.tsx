@@ -20,7 +20,8 @@ export function Checkbox({
   inputType = 'checkbox',
   ...props
 }: CheckboxProps) {
-  const inputId = id ?? useId()
+  const generatedId = useId()
+  const inputId = id ?? generatedId
   const message = error ?? errorText
 
   return (

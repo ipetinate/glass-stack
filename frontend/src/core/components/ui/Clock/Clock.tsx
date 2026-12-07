@@ -1,3 +1,4 @@
+import { useLocale } from '@/core/stores/locale'
 import { useCallback, useEffect, useState } from 'react'
 
 import { cn } from '@/core/functions/class-name'
@@ -34,15 +35,16 @@ export function Clock({
   hourVariant = '12',
   timeClassName = '',
 }: ClockProps) {
+  const locale = useLocale(state => state.locale)
   const getTime = useCallback(
     (date: Date) =>
-      date.toLocaleTimeString(undefined, {
+      date.toLocaleTimeString(locale, {
         hour12: hourVariant === '12',
         hour: '2-digit',
         minute: '2-digit',
         ...(variant === 'HH:mm:ss' ? { second: '2-digit' } : {}),
       }),
-    [hourVariant, variant],
+    [hourVariant, variant, locale],
   )
 
   const getDate = useCallback(
@@ -57,9 +59,9 @@ export function Clock({
         if (showMonth) options.month = 'long'
         if (showYear) options.year = 'numeric'
       }
-      return date.toLocaleDateString(undefined, options)
+      return date.toLocaleDateString(locale, options)
     },
-    [dateFormat, dayVariant, showMonth, showWeekday, showYear],
+    [locale, dateFormat, dayVariant, showMonth, showWeekday, showYear],
   )
 
   const getClockState = useCallback(() => {

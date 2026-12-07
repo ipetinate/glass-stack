@@ -2,7 +2,7 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/glassd ./cmd/glassd"
+cmd = "go build -buildvcs=false -o ./tmp/glassd ./cmd/glassd"
 entrypoint = ["./tmp/glassd"]
 include_ext = ["go"]
 exclude_dir = ["tmp", "vendor"]

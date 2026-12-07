@@ -49,10 +49,10 @@ export function ProfilePage() {
       queryClient.setQueryData(preferenceKeys.current, record)
       if (user) setUser({ ...user, displayName: displayName.trim(), avatarPresetId: avatar.presetId, avatarUrl: avatar.imageUrl })
       setSavedSnapshot(currentSnapshot)
-      setFeedback('Alterações salvas.')
+      setFeedback('Changes saved.')
     },
     onError: () => {
-      setFeedback('Não foi possível salvar o perfil.')
+      setFeedback('Could not save the profile.')
     },
   })
 
@@ -65,10 +65,10 @@ export function ProfilePage() {
             <p className="text-sm text-[#151A21]/55 dark:text-white/55">Role</p>
             <p className="mt-1 text-lg font-medium">{user?.role ?? 'viewer'}</p>
           </div>
-          <Input label="Nome de exibição" value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="name" />
+          <Input label="Display name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} autoComplete="name" />
           <Input label="Username" value={user?.username ?? ''} readOnly />
           <button type="button" disabled={!isDirty || mutation.isPending || preferences.isPending} onClick={() => mutation.mutate()} className="rounded-xl bg-cyan-300 px-5 py-3 font-medium text-[#071525] disabled:cursor-not-allowed disabled:opacity-50">
-            {mutation.isPending ? 'Salvando…' : 'Salvar alterações'}
+            {mutation.isPending ? 'Saving…' : 'Save changes'}
           </button>
           {feedback ? <p role={mutation.isError ? 'alert' : 'status'} className={mutation.isError ? 'text-sm text-rose-300' : 'text-sm text-emerald-300'}>{feedback}</p> : null}
         </div>

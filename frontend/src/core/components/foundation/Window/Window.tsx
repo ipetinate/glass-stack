@@ -85,6 +85,10 @@ export function Window({
     if (
       shouldReduceMotion ||
       !previousRect ||
+      (previousRect.width === nextRect.width &&
+        previousRect.height === nextRect.height &&
+        previousRect.left === nextRect.left &&
+        previousRect.top === nextRect.top) ||
       previousRect.width === 0 ||
       previousRect.height === 0 ||
       nextRect.width === 0 ||

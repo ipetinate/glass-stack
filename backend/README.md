@@ -91,6 +91,8 @@ screen requests it; the token itself is never written to ordinary logs.
 Key configuration:
 
 - `GLASS_DATA_DIR` controls the SQLite, secrets, media and backup root.
+- `GLASS_FILES_ROOT` selects the filesystem root visible to the File Manager. It defaults to `/`, and access remains subject to the server process permissions. When running in a container, bind mount the host directory you want to browse and point this setting at the mounted path.
+- File Manager sidebar locations and explorer settings are saved per authenticated user in the control-plane database and restored on other browsers.
 - `GLASS_PUBLIC_URL` controls the browser-facing onboarding URL.
 - `GLASS_ALLOWED_ORIGINS` lists comma-separated trusted frontend origins.
 - `GLASS_PASSWORD_COMPROMISE_MODE` selects `hybrid` (default) or `local`
@@ -156,3 +158,19 @@ go test ./...
 
 - [Figma](https://www.figma.com/files/team/1656792652117448309/all-projects)
 - [GitHub Issues](https://github.com/ipetinate/glass-stack/issues)
+
+### File Manager access
+
+The default administrator workspace is the `workspace` directory inside the
+configured GlassStack data directory. Set `GLASS_FILES_ROOT` to an explicit
+absolute directory to preserve an existing file workspace. Paths in saved
+shortcuts are relative to that workspace. Review the shortcuts after changing
+its root. An explicit existing configuration is honored.
+
+Operators have no File Manager access until `GLASS_OPERATOR_FILES_ROOT` is
+configured. That directory is read-only for operators by default. Set
+`GLASS_OPERATOR_FILES_WRITE=true` to allow mutations inside it.
+
+Serve the built frontend with a `Content-Security-Policy` response header
+containing `frame-ancestors 'none'` at the production static server or reverse
+proxy. The Vite development and preview servers already send this directive.

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -14,7 +14,6 @@ describe('TabTrigger', () => {
         selected
         onActivate={vi.fn()}
         onClose={vi.fn()}
-        onPinChange={vi.fn()}
       />,
     )
 
@@ -41,7 +40,6 @@ describe('TabTrigger', () => {
         icon="Settings"
         onActivate={vi.fn()}
         onClose={vi.fn()}
-        onPinChange={vi.fn()}
       />,
     )
 
@@ -54,7 +52,6 @@ describe('TabTrigger', () => {
     const user = userEvent.setup()
     const onActivate = vi.fn()
     const onClose = vi.fn()
-    const onPinChange = vi.fn()
 
     render(
       <TabTrigger
@@ -62,19 +59,34 @@ describe('TabTrigger', () => {
         title="General"
         icon="Settings"
         allowClose
-        allowPin
         onActivate={onActivate}
         onClose={onClose}
-        onPinChange={onPinChange}
       />,
     )
 
     await user.click(screen.getByRole('tab', { name: 'General' }))
-    await user.click(screen.getByRole('button', { name: 'Pin General' }))
     await user.click(screen.getByRole('button', { name: 'Close General' }))
 
     expect(onActivate).toHaveBeenCalledTimes(1)
-    expect(onPinChange).toHaveBeenCalledTimes(1)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('surfaces right-click as onContextMenu', () => {
+    const onContextMenu = vi.fn()
+
+    const { container } = render(
+      <TabTrigger
+        id="general"
+        title="General"
+        icon="Settings"
+        onActivate={vi.fn()}
+        onClose={vi.fn()}
+        onContextMenu={onContextMenu}
+      />,
+    )
+
+    fireEvent.contextMenu(container.firstElementChild as Element)
+
+    expect(onContextMenu).toHaveBeenCalledTimes(1)
   })
 })

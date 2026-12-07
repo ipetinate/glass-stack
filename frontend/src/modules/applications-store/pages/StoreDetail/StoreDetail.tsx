@@ -71,7 +71,7 @@ export function StoreDetail() {
 
   const handleSubmitOptions = (options: { port: number; volume: string }) => {
     if (configuring) {
-      editMutation.mutate({ appId, mode: 'custom', options })
+      editMutation.mutate({ appId, options })
     } else {
       installMutation.mutate({ appId, mode: 'custom', options })
     }

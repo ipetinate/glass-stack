@@ -2,7 +2,7 @@
 type: story
 id: US-021
 epic: E07
-status: backlog
+status: done
 priority: P1
 estimate: M
 ---
@@ -20,6 +20,6 @@ estimate: M
 
 ## Tasks
 
-- [ ] **T-061** Define resource limits, reconnect token, lifecycle, and disconnect policy.
-- [ ] **T-062** Implement session registry, backpressure, expiry, cleanup, and revocation hooks.
-- [ ] **T-063** Add lifecycle metrics, safe audit events, and stress/integration tests.
+- [x] **T-061** Define resource limits, reconnect token, lifecycle, and disconnect policy.
+- [x] **T-062** Implement session registry, backpressure, expiry, cleanup, and revocation hooks.
+- [x] **T-063** Add lifecycle metrics, safe audit events, and stress/integration tests.

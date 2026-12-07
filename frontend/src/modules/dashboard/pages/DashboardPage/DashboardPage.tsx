@@ -40,8 +40,8 @@ export function DashboardPage() {
         }))
       : (storage?.devices ?? []).map((device) => ({
           label: device.name,
-          value: device.mountpoints[0] ?? device.kind,
-          details: `${device.device} · ${device.kind} · ${device.mountpoints.join(', ') || 'not mounted'}`,
+          value: device.mountpoints?.[0] ?? device.kind,
+          details: `${device.device} · ${device.kind} · ${device.mountpoints?.join(', ') || 'not mounted'}`,
           chartValue: 0,
           startAngle: 0,
           striped: true,
@@ -128,7 +128,7 @@ export function DashboardPage() {
             ))}
             {!storageQuery.isPending &&
             storageMode === 'partitions' &&
-            !storage?.volumes.length ? (
+            !storage?.volumes?.length ? (
               <p className="text-sm text-white/60">
                 Nenhuma partição montada encontrada.
               </p>

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -10,7 +11,13 @@ import (
 	"github.com/ipetinate/glass-stack/backend/internal/app"
 )
 
+var version = "dev"
+
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		fmt.Println("glassd", version)
+		return
+	}
 	application, err := app.New()
 	if err != nil {
 		slog.Error("failed to initialize glassd", "error", err)

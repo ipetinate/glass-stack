@@ -22,7 +22,9 @@ export function CustomInstallForm({
   onSubmit,
 }: CustomInstallFormProps) {
   const isConfigure = mode === 'configure'
-  const defaultPort = initialOptions?.port ?? application.entrypoint?.portMap ?? ''
+  const defaultPort = String(
+    initialOptions?.port ?? application.entrypoint?.portMap ?? '',
+  )
   const defaultVolume =
     initialOptions?.volume ?? `/DATA/AppData/${application.id}`
   const [port, setPort] = useState(defaultPort)

@@ -205,6 +205,7 @@ func (database *Database) DropAllTables(ctx context.Context) error {
 		"audit_events",
 		"wallpapers",
 		"media_assets",
+		"file_manager_preferences",
 		"user_preferences",
 		"mfa_recovery_codes",
 		"totp_credentials",

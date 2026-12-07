@@ -1,0 +1,29 @@
+name: glass-stack
+arch: amd64
+platform: linux
+version: ${GLASS_PACKAGE_VERSION}
+prerelease: ${GLASS_PACKAGE_PRERELEASE}
+maintainer: GlassStack maintainers
+description: Web interface and daemon for managing a Linux homelab
+homepage: https://github.com/ipetinate/glass-stack
+license: MIT
+section: admin
+depends:
+  - tmux
+  - ca-certificates
+  - systemd
+contents:
+  - src: out/glassd
+    dst: /usr/bin/glassd
+    file_info:
+      mode: 0755
+  - src: frontend/dist/
+    dst: /usr/share/glass-stack/web
+    type: tree
+  - src: packaging/glassd.service
+    dst: /usr/lib/systemd/system/glassd.service
+  - src: packaging/glassd.env
+    dst: /etc/glass-stack/glassd.env
+    type: config|noreplace
+  - src: LICENSE
+    dst: /usr/share/doc/glass-stack/LICENSE

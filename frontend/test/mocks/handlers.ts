@@ -71,14 +71,16 @@ export const handlers = [
     HttpResponse.json({ data: buildOperation(String(params.operationId)) }),
   ),
   http.get('/api/v1/apps/events', () =>
-    new HttpResponse(null, {
-      headers: { 'Content-Type': 'text/event-stream' },
-      body: new ReadableStream({
+    new HttpResponse(
+      new ReadableStream({
         start(controller) {
           controller.enqueue(new TextEncoder().encode(':\n\n'))
         },
       }),
-    }),
+      {
+        headers: { 'Content-Type': 'text/event-stream' },
+      },
+    ),
   ),
   http.get('/api/v1/apps', () =>
     HttpResponse.json({ data: installedApplications }),

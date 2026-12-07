@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -11,28 +12,35 @@ import (
 	"github.com/ipetinate/glass-stack/backend/internal/auth"
 	"github.com/ipetinate/glass-stack/backend/internal/containers"
 	"github.com/ipetinate/glass-stack/backend/internal/events"
+	"github.com/ipetinate/glass-stack/backend/internal/files"
 	"github.com/ipetinate/glass-stack/backend/internal/host"
 	"github.com/ipetinate/glass-stack/backend/internal/http/handlers"
 	"github.com/ipetinate/glass-stack/backend/internal/settings"
 	"github.com/ipetinate/glass-stack/backend/internal/store"
 	systeminfo "github.com/ipetinate/glass-stack/backend/internal/system"
+	"github.com/ipetinate/glass-stack/backend/internal/terminal"
 )
 
 type Runtime struct {
-	Broker         *events.Broker
-	Metrics        MetricsRunner
-	Host           handlers.HostReader
-	Storage        handlers.StorageReader
-	MetricPeriod   time.Duration
-	Logger         *slog.Logger
-	Auth           *auth.Service
-	Settings       *settings.Service
-	Store          *store.Service
-	Containers     handlers.ContainerOperations
-	Apps           handlers.AppsService
-	Database       ControlPlaneDatabase
-	Address        string
-	AllowedOrigins []string
+	Broker             *events.Broker
+	Metrics            MetricsRunner
+	Host               handlers.HostReader
+	Storage            handlers.StorageReader
+	MetricPeriod       time.Duration
+	Logger             *slog.Logger
+	Auth               *auth.Service
+	Settings           *settings.Service
+	Store              *store.Service
+	Containers         handlers.ContainerOperations
+	Apps               handlers.AppsService
+	Database           ControlPlaneDatabase
+	Terminal           *terminal.Registry
+	Files              *files.Service
+	OperatorFiles      *files.Service
+	OperatorFilesWrite bool
+	FilePreferences    *files.PreferencesService
+	Address            string
+	AllowedOrigins     []string
 }
 
 type MetricsRunner interface {
@@ -72,6 +80,15 @@ func NewRouter() http.Handler {
 func NewRouterWithRuntime(runtime *Runtime) http.Handler {
 	router := chi.NewRouter()
 	router.Use(RequestID)
+	router.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("X-Frame-Options", "DENY")
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				w.Header().Set("Cache-Control", "no-store")
+			}
+			next.ServeHTTP(w, r)
+		})
+	})
 	if runtime.Logger != nil {
 		router.Use(RequestLogger(runtime.Logger))
 	}
@@ -146,6 +163,46 @@ func NewRouterWithRuntime(runtime *Runtime) http.Handler {
 			protected.Get("/events", handlers.EventStream(runtime.Broker))
 			protected.Get("/host", handlers.Host(runtime.Host))
 			protected.Get("/storage", handlers.Storage(runtime.Storage))
+			if runtime.Files != nil {
+				fileHandler := handlers.NewFilesHandler(runtime.Files)
+				operatorHandler := handlers.NewFilesHandler(runtime.OperatorFiles)
+				dispatchFiles := func(admin http.HandlerFunc, operator func(*handlers.FilesHandler, http.ResponseWriter, *http.Request)) http.HandlerFunc {
+					return func(w http.ResponseWriter, r *http.Request) {
+						session, _ := AuthenticatedSession(r.Context())
+						if session.User.Role == auth.RoleAdmin {
+							admin(w, r)
+							return
+						}
+						if runtime.OperatorFiles == nil || (r.Method != http.MethodGet && !runtime.OperatorFilesWrite) {
+							writeHTTPError(w, r, http.StatusForbidden, "file_access_denied", "This file operation is not permitted.")
+							return
+						}
+						operator(operatorHandler, w, r)
+					}
+				}
+				fileRoutes := protected.With(RequireRole(auth.RoleAdmin, auth.RoleOperator))
+				fileRoutes.Get("/files", dispatchFiles(fileHandler.List, (*handlers.FilesHandler).List))
+				fileRoutes.Get("/files/locations", dispatchFiles(fileHandler.Locations, (*handlers.FilesHandler).Locations))
+				fileRoutes.Get("/files/metadata", dispatchFiles(fileHandler.Metadata, (*handlers.FilesHandler).Metadata))
+				fileRoutes.Get("/files/size", dispatchFiles(fileHandler.Size, (*handlers.FilesHandler).Size))
+				fileRoutes.Get("/files/content", dispatchFiles(fileHandler.Content, (*handlers.FilesHandler).Content))
+				fileRoutes.Post("/files/folders", dispatchFiles(fileHandler.CreateFolder, (*handlers.FilesHandler).CreateFolder))
+				fileRoutes.Post("/files/upload", dispatchFiles(fileHandler.Upload, (*handlers.FilesHandler).Upload))
+				fileRoutes.Patch("/files/rename", dispatchFiles(fileHandler.Rename, (*handlers.FilesHandler).Rename))
+				fileRoutes.Post("/files/transfer", dispatchFiles(fileHandler.Transfer, (*handlers.FilesHandler).Transfer))
+				fileRoutes.Delete("/files", dispatchFiles(fileHandler.Delete, (*handlers.FilesHandler).Delete))
+			}
+			if runtime.FilePreferences != nil {
+				preferencesHandler := handlers.NewFilesPreferencesHandler(runtime.FilePreferences)
+				protected.Get("/files/preferences", func(response http.ResponseWriter, request *http.Request) {
+					session, _ := AuthenticatedSession(request.Context())
+					preferencesHandler.Get(response, request, session.User.ID)
+				})
+				protected.Put("/files/preferences", func(response http.ResponseWriter, request *http.Request) {
+					session, _ := AuthenticatedSession(request.Context())
+					preferencesHandler.Put(response, request, session.User.ID)
+				})
+			}
 
 			if runtime.Settings != nil {
 				settingsHandler := handlers.NewSettingsHandler(runtime.Settings)
@@ -275,17 +332,123 @@ func NewRouterWithRuntime(runtime *Runtime) http.Handler {
 			}
 
 			if runtime.Apps != nil {
+				appAudit := func(
+					requestContext context.Context,
+					action string,
+					target string,
+					result string,
+					metadata map[string]any,
+				) {
+					var actorUserID string
+					if sessionUser, ok := AuthenticatedSession(requestContext); ok {
+						actorUserID = sessionUser.User.ID
+					}
+					runtime.Auth.RecordAudit(
+						requestContext,
+						actorUserID,
+						action,
+						target,
+						result,
+						metadata,
+					)
+				}
 				protected.Get("/apps", handlers.AppsList(runtime.Apps))
 				protected.Get("/apps/{appId}", handlers.AppDetail(runtime.Apps))
-				protected.Post("/apps/install", handlers.InstallApp(runtime.Apps))
+				protected.With(RequireRole(auth.RoleAdmin)).Post(
+					"/apps/install",
+					handlers.InstallApp(runtime.Apps, appAudit),
+				)
 				protected.Get("/apps/install/{operationId}", handlers.InstallOperationStatus(runtime.Apps))
 				protected.Get("/apps/events", handlers.OperationEventStream(runtime.Broker))
-				protected.Post("/apps/{appId}/update", handlers.UpdateApp(runtime.Apps))
-				protected.Patch("/apps/{appId}", handlers.EditApp(runtime.Apps))
-				protected.Post("/apps/{appId}/remove", handlers.RemoveApp(runtime.Apps))
+				protected.With(RequireRole(auth.RoleAdmin)).Post(
+					"/apps/{appId}/update",
+					handlers.UpdateApp(runtime.Apps, appAudit),
+				)
+				protected.With(RequireRole(auth.RoleAdmin)).Patch(
+					"/apps/{appId}",
+					handlers.EditApp(runtime.Apps, appAudit),
+				)
+				protected.With(RequireRole(auth.RoleAdmin)).Post(
+					"/apps/{appId}/remove",
+					handlers.RemoveApp(runtime.Apps, appAudit),
+				)
 			}
 
 			adminHandler := handlers.NewAdminHandler(runtime.Database)
+
+			if runtime.Terminal != nil {
+				terminalHandler := handlers.NewTerminalHandler(
+					runtime.Terminal,
+					runtime.Auth,
+					allowedOrigins(runtime),
+					runtime.Logger,
+				)
+				sessionUser := func(request *http.Request) auth.SessionUser {
+					session, _ := AuthenticatedSession(request.Context())
+					return session
+				}
+				terminalCreateLimit := RateLimit(10, time.Minute)
+				terminalGroup := protected.With(
+					RequireRole(auth.RoleAdmin, auth.RoleOperator),
+				)
+				terminalGroup.Get("/terminal/capabilities", terminalHandler.Capabilities)
+				terminalGroup.With(terminalCreateLimit).Post(
+					"/terminal/sessions",
+					func(response http.ResponseWriter, request *http.Request) {
+						terminalHandler.CreateSession(response, request, sessionUser(request).User.ID)
+					},
+				)
+				terminalGroup.Get(
+					"/terminal/sessions",
+					func(response http.ResponseWriter, request *http.Request) {
+						terminalHandler.ListSessions(response, request, sessionUser(request).User.ID)
+					},
+				)
+				terminalGroup.Get(
+					"/terminal/sessions/{sessionId}",
+					func(response http.ResponseWriter, request *http.Request) {
+						terminalHandler.GetSession(
+							response,
+							request,
+							sessionUser(request).User.ID,
+							chi.URLParam(request, "sessionId"),
+						)
+					},
+				)
+				terminalGroup.Delete(
+					"/terminal/sessions/{sessionId}",
+					func(response http.ResponseWriter, request *http.Request) {
+						terminalHandler.KillSession(
+							response,
+							request,
+							sessionUser(request).User.ID,
+							chi.URLParam(request, "sessionId"),
+						)
+					},
+				)
+				terminalGroup.Patch(
+					"/terminal/sessions/{sessionId}",
+					func(response http.ResponseWriter, request *http.Request) {
+						terminalHandler.UpdateSession(
+							response,
+							request,
+							sessionUser(request).User.ID,
+							chi.URLParam(request, "sessionId"),
+						)
+					},
+				)
+				terminalGroup.Get(
+					"/terminal/sessions/{sessionId}/attach",
+					func(response http.ResponseWriter, request *http.Request) {
+						terminalHandler.Attach(
+							response,
+							request,
+							sessionUser(request),
+							chi.URLParam(request, "sessionId"),
+						)
+					},
+				)
+			}
 			protected.With(RequireRole(auth.RoleAdmin)).Post(
 				"/admin/reset",
 				func(response http.ResponseWriter, request *http.Request) {

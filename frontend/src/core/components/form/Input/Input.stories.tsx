@@ -13,7 +13,7 @@ export const Password: Story = { args: { label: 'Senha', type: 'password', defau
 export const Masked: Story = { args: { label: 'CPF', mask: '000.000.000-00', placeholder: '000.000.000-00' } }
 export const Error: Story = { args: { label: 'Campo inválido', error: 'Informe um valor válido.', defaultValue: 'incompleto' } }
 export const Controlled: Story = {
-  render: () => {
+  render: function Render() {
     const [value, setValue] = useState('Ada Lovelace')
     return <StoryCanvas><Input label="Nome" value={value} onChange={(event) => setValue(event.target.value)} clearable onClear={() => setValue('')} prepend="@" /></StoryCanvas>
   },

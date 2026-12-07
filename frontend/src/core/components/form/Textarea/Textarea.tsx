@@ -12,7 +12,8 @@ export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 's
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, helperText, error, errorText, containerClassName, prepend, append, id: providedId, className, ...props }, ref) {
-  const id = providedId ?? useId()
+  const generatedId = useId()
+  const id = providedId ?? generatedId
   const message = error ?? errorText
   return <label htmlFor={id} className={cn('block w-full space-y-2', containerClassName)}>
     {label ? <span className="block text-sm text-[#151A21]/80 dark:text-white/80">{label}</span> : null}

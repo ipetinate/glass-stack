@@ -79,10 +79,19 @@ func DefaultPreferences() Preferences {
 	}
 }
 
-func normalizeStatusbar(preferences *Preferences) {
+func normalizePreferences(preferences *Preferences) {
+	defaults := DefaultPreferences()
+	if preferences.WindowAppearance.BackgroundMode == "" {
+		preferences.WindowAppearance.BackgroundMode = defaults.WindowAppearance.BackgroundMode
+	}
+	actions := defaults.WindowAppearance.ActionVisibility
+	for key, visible := range preferences.WindowAppearance.ActionVisibility {
+		actions[key] = visible
+	}
+	preferences.WindowAppearance.ActionVisibility = actions
 	if preferences.Statusbar.Clock.Variant == "" ||
 		preferences.Statusbar.Clock.HourFormat == "" {
-		preferences.Statusbar = DefaultPreferences().Statusbar
+		preferences.Statusbar = defaults.Statusbar
 	}
 }
 
@@ -98,7 +107,7 @@ func (service *Service) GetPreferences(
 	if err != nil {
 		return PreferenceRecord{}, err
 	}
-	normalizeStatusbar(&record.Preferences)
+	normalizePreferences(&record.Preferences)
 	return record, nil
 }
 
@@ -115,7 +124,7 @@ func (service *Service) UpdatePreferences(
 	revision int,
 	preferences Preferences,
 ) (PreferenceRecord, error) {
-	normalizeStatusbar(&preferences)
+	normalizePreferences(&preferences)
 	if err := validatePreferences(preferences); err != nil {
 		return PreferenceRecord{}, err
 	}

@@ -56,7 +56,7 @@ describe('usePasswordSafety', () => {
   })
 
   it('does not call the server before the minimum length is met', async () => {
-    const { result } = renderHook(() => usePasswordSafety('too short'))
+    const { result } = renderHook(() => usePasswordSafety('short!!'))
 
     await act(async () => {
       expect(await result.current.check()).toBeNull()

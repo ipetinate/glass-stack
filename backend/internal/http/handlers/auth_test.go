@@ -61,7 +61,7 @@ func TestCheckPasswordResponse(t *testing.T) {
 				func(http.ResponseWriter, *http.Request) {},
 			)
 			body, _ := json.Marshal(map[string]string{
-				"password": "a sufficiently long unique passphrase",
+				"password": "A sufficiently long unique passphrase!7",
 			})
 			request := httptest.NewRequest(
 				http.MethodPost,

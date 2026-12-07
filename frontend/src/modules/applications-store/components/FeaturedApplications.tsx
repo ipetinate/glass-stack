@@ -21,11 +21,6 @@ export function FeaturedApplications({
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
 
-  if (!activeApplication) return null
-
-  const primary = activeApplication.screenshots[0]?.src
-  const secondary = activeApplication.screenshots[1]?.src ?? primary
-
   const goTo = (index: number) =>
     setActiveIndex((index + applications.length) % applications.length)
 
@@ -43,14 +38,19 @@ export function FeaturedApplications({
     [isDragging],
   )
 
-  const onPointerUp = useCallback(() => {
+  const onPointerUp = () => {
     if (!isDragging) return
     setIsDragging(false)
     const threshold = 80
     if (dragOffset < -threshold) goTo(activeIndex + 1)
     else if (dragOffset > threshold) goTo(activeIndex - 1)
     setDragOffset(0)
-  }, [isDragging, dragOffset, activeIndex])
+  }
+
+  if (!activeApplication) return null
+
+  const primary = activeApplication.screenshots[0]?.src
+  const secondary = activeApplication.screenshots[1]?.src ?? primary
 
   return (
     <section

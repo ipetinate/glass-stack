@@ -1,0 +1,1 @@
+ALTER TABLE terminal_sessions ADD COLUMN background TEXT NOT NULL DEFAULT '';

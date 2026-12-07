@@ -20,7 +20,7 @@ func TestValidateNewPasswordRejectsCompromisedPassword(t *testing.T) {
 	}
 	_, assessment, err := service.validateNewPassword(
 		context.Background(),
-		"an otherwise valid passphrase",
+		"an otherwise valid passphrase 1!",
 		"owner",
 	)
 	if !errors.Is(err, ErrCompromisedPassword) {
@@ -42,13 +42,13 @@ func TestValidateNewPasswordAllowsLocalOnlyAssessment(t *testing.T) {
 	}
 	password, assessment, err := service.validateNewPassword(
 		context.Background(),
-		"an offline unique passphrase",
+		"an offline unique passphrase 1!",
 		"owner",
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if password != "an offline unique passphrase" ||
+	if password != "an offline unique passphrase 1!" ||
 		assessment.Status != PasswordAssessmentUnavailable {
 		t.Fatalf("password = %q, assessment = %+v", password, assessment)
 	}
@@ -67,7 +67,7 @@ func TestCheckPasswordReportsSafeResult(t *testing.T) {
 	}
 	assessment, err := service.CheckPassword(
 		context.Background(),
-		"a sufficiently long unique passphrase",
+		"a sufficiently long unique passphrase 1!",
 	)
 	if err != nil {
 		t.Fatal(err)

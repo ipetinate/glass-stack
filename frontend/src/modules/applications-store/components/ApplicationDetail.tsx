@@ -167,7 +167,7 @@ export function ApplicationDetail({
     )
 
   return (
-    <div ref={scrollRef} onScroll={handleScroll} className="relative flex h-full min-h-0 flex-col overflow-y-auto pr-2">
+    <div ref={scrollRef} onScroll={handleScroll} className="relative flex h-full min-h-0 flex-col overflow-y-auto rounded-xl bg-slate-950/90 p-4">
       <div className="pointer-events-none sticky top-0 z-20 h-0 overflow-visible">
         {scrolled ? (
           <BackgroundBlur
@@ -216,7 +216,7 @@ export function ApplicationDetail({
           />
           <div>
             <h1 className="text-3xl font-semibold text-white">{application.name}</h1>
-            <p className="mt-2 text-sm text-white/50">{application.developer}</p>
+            <p className="mt-2 text-sm text-white/80">{application.developer}</p>
             <div className="mt-3 flex items-center gap-2 text-xs text-white/75">
               <Stars value={application.rating ?? 0} size="xs" />
               {application.rating !== undefined ? (
@@ -231,11 +231,11 @@ export function ApplicationDetail({
 
         <section aria-label="Additional information" className="grid gap-2 text-xs text-white/75">
           <div className="flex items-center gap-2">
-            <span className="text-white/55">Type:</span>
+            <span className="text-white/80">Type:</span>
             <span className="rounded-full bg-[#00b5f0] px-2 py-0.5 text-white">{application.type}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-white/55">Categories:</span>
+            <span className="text-white/80">Categories:</span>
             <ApplicationCategoryTags tags={application.tags} />
           </div>
         </section>

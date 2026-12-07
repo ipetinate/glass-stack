@@ -13,13 +13,18 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  preview: {
+    headers: { 'Content-Security-Policy': "frame-ancestors 'none'" },
+  },
   server: {
+    headers: { 'Content-Security-Policy': "frame-ancestors 'none'" },
     port: 8080,
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8070',
+        target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:8070',
         changeOrigin: true,
+        ws: true,
       },
     },
   },
