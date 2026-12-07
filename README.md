@@ -94,8 +94,12 @@ The GitHub prerelease provides both packages for x86-64. Install the DEB with
 `sudo dnf install ./glass-stack_*_linux_amd64.rpm`. Start it with
 `sudo systemctl enable --now glassd` and open `http://127.0.0.1:8070` on the host.
 Use an SSH tunnel or a configured HTTPS reverse proxy for remote access.
-The initial setup screen accepts the bootstrap token from
-`/var/lib/glass-stack/secrets/bootstrap-token`, readable by root with sudo.
+Run `sudo glassd setup-link` after starting the service and open the returned
+link to go directly to account creation. For remote setup, pass
+`--url https://your-glassstack-host` using the address configured for the instance.
+Share the link only with the person completing setup. Opening it again before
+setup completes continues to work. Completing setup invalidates the token.
+The setup screen also accepts the bootstrap token manually.
 Docker access requires explicit configuration for the service account.
 
 Download the packages and `SHA256SUMS` together, then run

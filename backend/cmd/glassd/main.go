@@ -14,6 +14,13 @@ import (
 var version = "dev"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "setup-link" {
+		if err := printSetupLink(os.Args[2:], os.Stdout); err != nil {
+			slog.Error("could not generate setup link", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
 		fmt.Println("glassd", version)
 		return

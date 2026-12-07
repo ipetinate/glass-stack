@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithRouter } from '@/test/renderWithRouter'
 
+import { validateSetupToken } from '@/modules/onboarding/api/onboarding'
+
 import { OnboardingPage } from './OnboardingPage'
 
 const checkPasswordSafetyMock = vi.hoisted(() => vi.fn())
@@ -26,6 +28,26 @@ describe('OnboardingPage', () => {
     window.history.replaceState(null, '', '/onboarding')
     checkPasswordSafetyMock.mockReset()
     checkPasswordSafetyMock.mockResolvedValue({ status: 'safe' })
+  })
+
+  it('validates the setup link and opens account creation without entering a token', async () => {
+    window.history.replaceState(null, '', '/onboarding#bootstrap=installer-token')
+    renderWithRouter(<OnboardingPage />, { route: '/onboarding' })
+
+    expect(await screen.findByLabelText('username')).toBeInTheDocument()
+    expect(validateSetupToken).toHaveBeenCalledWith('installer-token')
+    expect(window.location.hash).toBe('')
+    expect(screen.queryByLabelText('Bootstrap token')).not.toBeInTheDocument()
+  })
+
+  it('offers manual setup when the link is rejected', async () => {
+    vi.mocked(validateSetupToken).mockRejectedValueOnce(new Error('invalid'))
+    window.history.replaceState(null, '', '/onboarding#bootstrap=invalid')
+    renderWithRouter(<OnboardingPage />, { route: '/onboarding' })
+
+    expect(await screen.findByLabelText('Bootstrap token')).toBeInTheDocument()
+    expect(await screen.findByText(/link de configuração é inválido/)).toBeInTheDocument()
+    expect(window.location.hash).toBe('')
   })
 
   it('opens a dedicated bootstrap step without changing the Figma welcome surface', async () => {

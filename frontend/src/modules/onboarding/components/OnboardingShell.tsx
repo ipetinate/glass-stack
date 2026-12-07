@@ -11,6 +11,7 @@ import { GlassAPIError } from '@/lib/glass-api'
 import { getSetupStatus } from '@/modules/auth/api/auth'
 import { OnboardingTimeline } from './OnboardingTimeline'
 import { OnboardingActionsProvider, type OnboardingAction } from './OnboardingActions'
+import { validateSetupToken } from '../api/onboarding'
 import { AccountPage } from '../pages/AccountPage'
 import { ConnectPage } from '../pages/ConnectPage'
 import { MfaPage } from '../pages/MfaPage'
@@ -60,6 +61,11 @@ export function OnboardingShell({ standalone = false }: { standalone?: boolean }
   const [action, setAction] = useState<OnboardingAction | null>(null)
   const setup = useQuery({ queryKey: ['auth', 'setup'], queryFn: getSetupStatus, retry: false, enabled: !standalone, refetchOnWindowFocus: false })
   const state = useOnboardingStore()
+  const [linkToken] = useState(() =>
+    new URLSearchParams(window.location.hash.slice(1)).get('bootstrap'),
+  )
+  const [validatingLink, setValidatingLink] = useState(Boolean(linkToken))
+  const validation = useRef<Promise<unknown> | null>(null)
 
   useEffect(() => {
     // An onboarding visit is always a fresh setup attempt. Remove only the
@@ -73,12 +79,30 @@ export function OnboardingShell({ standalone = false }: { standalone?: boolean }
   }, [])
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get('bootstrap')
-    if (token) {
-      useOnboardingStore.getState().setField('bootstrapToken', token)
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
-    }
-  }, [])
+    if (!linkToken) return
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+  }, [linkToken])
+
+  useEffect(() => {
+    if (!linkToken || !(standalone || setup.data?.required)) return
+    let active = true
+    validation.current ??= validateSetupToken(linkToken)
+    void validation.current.then(() => {
+      if (!active) return
+      const store = useOnboardingStore.getState()
+      store.setField('bootstrapToken', linkToken)
+      store.markCompleted('connect')
+      store.setStage('account')
+      void navigate('/onboarding/account', { replace: true })
+    }).catch(() => {
+      if (!active) return
+      useOnboardingStore.getState().setField('error', 'O link de configuração é inválido ou expirou.')
+      void navigate('/onboarding/connect', { replace: true })
+    }).finally(() => {
+      if (active) setValidatingLink(false)
+    })
+    return () => { active = false }
+  }, [linkToken, standalone, setup.data?.required, navigate])
 
   const firstIncomplete = useMemo(() => {
     if (!state.bootstrapToken.trim()) return 'connect' as const
@@ -124,6 +148,7 @@ export function OnboardingShell({ standalone = false }: { standalone?: boolean }
   if (!standalone && setup.isPending) return <ShellLoading />
   if (!standalone && setup.isError) return <ShellError message={errorMessage(setup.error)} />
   if (!standalone && !setup.data?.required) return <Navigate to="/" replace />
+  if (validatingLink) return <ShellLoading />
   if (requestedIndex < 0 && requested !== 'welcome' || requestedIndex > firstIndex) {
     return <Navigate to={paths[firstIncomplete]} replace />
   }
