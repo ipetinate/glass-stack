@@ -1,5 +1,5 @@
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
   msw: true
 minimumReleaseAgeExclude:
   - '@typescript/typescript-aix-ppc64@7.0.2'
